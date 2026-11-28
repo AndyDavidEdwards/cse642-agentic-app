@@ -1,8 +1,8 @@
 // Everything the landing page says lives here. Edit this file (or ask your coding agent to) and the
 // page updates. The example is Jordan, a fictional career changer. Replace it with your own story.
 export const content = {
-  name: "Jordan Rivera",
-  headline: "Operations analyst turning messy data into decisions people trust.",
+  name: "Andrew Edwards",
+  headline: "AI product builder",
   intro:
     "Six years in logistics operations, now building reporting tools that small teams can actually maintain.",
   skills: [
