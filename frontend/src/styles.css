@@ -56,6 +56,17 @@ nav span::before { content: "◆"; color: var(--accent); margin-right: 0.6rem; }
 nav a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
 nav a:hover { color: var(--accent-bright); }
 
+/* Gold-outlined button in the nav; fills gold on hover, the reverse of the main button. */
+nav a.nav-cta {
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  transition: background 0.2s, color 0.2s;
+}
+nav a.nav-cta::after { content: "  →"; }
+nav a.nav-cta:hover { background: var(--accent); color: var(--paper); }
+
 h1 {
   font-family: var(--sans);
   font-weight: 300;
@@ -74,6 +85,7 @@ h1::after {
 }
 
 .intro { font-size: 1.15rem; color: var(--muted); max-width: 36em; }
+h1 .arrow { color: var(--accent); }
 
 /* Logo sits on black; "screen" drops its black ground into the page. */
 .logo { height: 38px; width: auto; display: block; mix-blend-mode: screen; }
@@ -146,6 +158,25 @@ h2::before { content: "// "; color: var(--muted); }
 }
 .cta::after { content: "  →"; }
 .cta:hover { background: transparent; color: var(--accent-bright); }
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-top: 5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.footer-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; }
+footer a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
+footer a::after { content: " ↗"; }
+footer a:hover { color: var(--accent-bright); }
 
 textarea {
   width: 100%;
