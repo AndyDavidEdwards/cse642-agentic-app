@@ -2,8 +2,10 @@
 // page updates. This repository is public: use resume-level facts only, never salary, applications
 // or current-client details.
 export const content = {
-  name: "Andrew Edwards",
+  name: "Andy Edwards",
   headline: "AI product builder",
+  photo: { src: "/headshot.png", alt: "Andy Edwards" },
+  logo: { src: "/fusion-cell-logo.jpg", alt: "The Fusion Cell" },
   intro:
     "Former Army company commander and Director of Operations. I've led a $100M turnaround, underwritten $500M+ in credit at J.P. Morgan, and now build AI tools with Claude and SQL that turn field data into decisions people act on.",
   skills: [

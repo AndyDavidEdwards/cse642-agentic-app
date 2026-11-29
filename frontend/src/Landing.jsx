@@ -4,11 +4,17 @@ export default function Landing() {
   return (
     <div className="page">
       <nav>
-        <span>{content.name}</span>
+        <img className="logo" src={content.logo.src} alt={content.logo.alt} />
         <a href="/ask">Ask the assistant</a>
       </nav>
-      <h1>{content.headline}</h1>
-      <p className="intro">{content.intro}</p>
+      <header className="hero">
+        <div>
+          <p className="eyebrow">{content.headline}</p>
+          <h1>{content.name}</h1>
+          <p className="intro">{content.intro}</p>
+        </div>
+        <img className="headshot" src={content.photo.src} alt={content.photo.alt} />
+      </header>
       <h2>What I do</h2>
       {content.skills.map((s) => (
         <div className="skill" key={s.title}>
