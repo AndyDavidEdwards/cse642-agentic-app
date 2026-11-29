@@ -1,14 +1,16 @@
 // Everything the landing page says lives here. Edit this file (or ask your coding agent to) and the
-// page updates. The example is Jordan, a fictional career changer. Replace it with your own story.
+// page updates. This repository is public: use resume-level facts only, never salary, applications
+// or current-client details.
 export const content = {
   name: "Andrew Edwards",
   headline: "AI product builder",
   intro:
-    "Six years in logistics operations, now building reporting tools that small teams can actually maintain.",
+    "Former Army company commander and Director of Operations. I've led a $100M turnaround, underwritten $500M+ in credit at J.P. Morgan, and now build AI tools with Claude and SQL that turn field data into decisions people act on.",
   skills: [
-    { title: "Data pipelines", note: "Python and SQL jobs that replace weekly copy-and-paste." },
-    { title: "Dashboards", note: "One-page views a manager reads in two minutes." },
-    { title: "Process design", note: "Hand-offs written down so they survive a vacation." },
+    { title: "Turnarounds", note: "Took a distressed 200-person unit to a 3-point margin gain and a 28-point NPS gain." },
+    { title: "Data into decisions", note: "Camera and tablet data that caught unbilled work and helped add ~$5M in a year." },
+    { title: "AI tools that ship", note: "LLM scoring models and Claude skills running in production, not just demos." },
+    { title: "Field discovery", note: "Conversations with owner-operators that turn into paid pilots." },
   ],
-  contact: { label: "Say hello", href: "mailto:jordan@example.com" },
+  contact: { label: "Connect on LinkedIn", href: "https://www.linkedin.com/in/andydavidedwards" },
 };
