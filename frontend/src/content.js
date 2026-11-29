@@ -1,6 +1,6 @@
-// Everything the landing page says lives here. Edit this file (or ask your coding agent to) and the
-// page updates. This repository is public: use resume-level facts only, never salary, applications
-// or current-client details.
+// Generated from my_knowledge/career/public/landing-page.md by scripts/sync_landing.py.
+// Edit the wiki page and re-run the script instead of editing this file by hand.
+// This repository is public: resume-level facts only, never salary, applications or current-client details.
 export const content = {
   name: "Andy Edwards",
   headline: "advisor → consultant → builder → leader",

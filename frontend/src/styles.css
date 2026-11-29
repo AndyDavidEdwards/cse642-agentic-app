@@ -97,7 +97,6 @@ h1 .arrow { color: var(--accent); }
   justify-content: center;
   align-items: center;
   gap: 3rem;
-  margin-top: 1.5rem;
   text-align: left;
 }
 .hero h1 { margin-top: 0; margin-bottom: 0; }

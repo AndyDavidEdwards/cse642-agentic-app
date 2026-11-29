@@ -8,8 +8,9 @@ export default function Landing() {
         <a className="nav-cta" href="/ask">Ask the assistant</a>
       </nav>
       <header className="hero">
-        <p className="eyebrow">{content.name}</p>
         <div className="hero-row">
+          <div>
+          <p className="eyebrow">{content.name}</p>
           <h1>
             {content.headline.split("→").map((part, i) => (
               <span key={i}>
@@ -18,6 +19,7 @@ export default function Landing() {
               </span>
             ))}
           </h1>
+          </div>
           <img className="headshot" src={content.photo.src} alt={content.photo.alt} />
         </div>
       </header>
