@@ -1,9 +1,70 @@
+import { useState } from "react";
 import { content } from "./content.js";
 
 // The first Contact link is the booking link; every "book" button uses it.
 const booking = content.contact.links[0];
 const external = (href) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 const pad = (i) => String(i + 1).padStart(2, "0");
+
+// Pay button when the wiki's payments switch is on and the offer is marked "Checkout: yes";
+// otherwise the offer's normal button, which books a call.
+function OfferButton({ offer }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const className = offer.featured ? "cta" : "btn-outline";
+
+  if (!(content.payments?.enabled && offer.checkout)) {
+    return (
+      <a className={className} href={booking.href} {...external(booking.href)}>
+        {offer.button}
+      </a>
+    );
+  }
+
+  async function pay() {
+    setBusy(true);
+    setError("");
+    try {
+      const r = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ offer_id: offer.id }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.detail || "Checkout is not available right now.");
+      window.location.href = data.url;
+    } catch (e) {
+      setError(e.message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <button className={`${className} pay`} onClick={pay} disabled={busy}>
+        {busy ? "Opening checkout…" : `Pay ${offer.price} with Stripe`}
+      </button>
+      {error && <p className="pay-error">{error}</p>}
+    </>
+  );
+}
+
+// Banner after returning from Stripe Checkout.
+function CheckoutNotice() {
+  const result = new URLSearchParams(window.location.search).get("checkout");
+  if (result === "success") {
+    return (
+      <div className="notice">
+        Payment received. Thank you. Now pick a time for your session:{" "}
+        <a href={booking.href} {...external(booking.href)}>{booking.label}</a>
+      </div>
+    );
+  }
+  if (result === "cancelled") {
+    return <div className="notice">Checkout cancelled. Nothing was charged.</div>;
+  }
+  return null;
+}
 
 function SectionHead({ label, title, blurb }) {
   return (
@@ -23,17 +84,23 @@ export default function Landing() {
         <img className="logo" src={content.logo.src} alt={content.logo.alt} />
         <a className="nav-cta" href="/ask">Ask the assistant</a>
       </nav>
+      <CheckoutNotice />
       <header className="hero">
         <div className="hero-row">
           <div>
           <p className="eyebrow">{content.name}</p>
           <h1>
-            {content.headline.split("→").map((part, i) => (
-              <span key={i}>
-                {i > 0 && <span className="arrow">→ </span>}
-                {part.trim()}{" "}
-              </span>
-            ))}
+            {content.headline.split("→").map((part, i, parts) =>
+              part.trim() ? (
+                <span key={i}>
+                  {/* Each word keeps its arrow on the same line. */}
+                  <span className="hw">
+                    {part.trim()}
+                    {i < parts.length - 1 && <span className="arrow">{" "}→</span>}
+                  </span>{" "}
+                </span>
+              ) : null
+            )}
           </h1>
           </div>
           <img className="headshot" src={content.photo.src} alt={content.photo.alt} />
@@ -101,9 +168,7 @@ export default function Landing() {
                 <ul>
                   {o.includes.map((x) => <li key={x}>{x}</li>)}
                 </ul>
-                <a className={o.featured ? "cta" : "btn-outline"} href={booking.href} {...external(booking.href)}>
-                  {o.button}
-                </a>
+                <OfferButton offer={o} />
               </div>
             ))}
           </div>

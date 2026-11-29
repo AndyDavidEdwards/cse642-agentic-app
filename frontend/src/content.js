@@ -3,7 +3,7 @@
 // This repository is public: resume-level facts only, never salary, applications or current-client details.
 export const content = {
   "name": "Andy Edwards",
-  "headline": "advisor → consultant → builder → leader",
+  "headline": "advisor → consultant → builder → leader →",
   "photo": {
     "src": "/headshot.png",
     "alt": "Andy Edwards"
@@ -90,6 +90,7 @@ export const content = {
     "blurb": "Every engagement starts with a free 30-minute discovery call.",
     "offers": [
       {
+        "id": "discovery-call",
         "name": "Discovery call",
         "price": "Free",
         "length": "30 minutes",
@@ -100,9 +101,11 @@ export const content = {
           "Recommended next step, even if it isn't me"
         ],
         "button": "Book a discovery call",
-        "featured": false
+        "featured": false,
+        "checkout": false
       },
       {
+        "id": "gtm-strategy-session",
         "name": "GTM strategy session",
         "price": "$300",
         "length": "60 minutes",
@@ -113,9 +116,12 @@ export const content = {
           "Written summary with prioritized next steps"
         ],
         "button": "Request a session",
-        "featured": true
+        "featured": true,
+        "checkout": true,
+        "amount_cents": 30000
       },
       {
+        "id": "market-entry-fractional-gtm",
         "name": "Market entry & fractional GTM",
         "price": "Scoped",
         "length": "Multi-week",
@@ -126,9 +132,13 @@ export const content = {
           "Operating cadence and executive reporting"
         ],
         "button": "Scope an engagement",
-        "featured": false
+        "featured": false,
+        "checkout": false
       }
     ]
+  },
+  "payments": {
+    "enabled": false
   },
   "contact": {
     "title": "Your next market starts here.",

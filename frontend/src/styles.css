@@ -86,6 +86,7 @@ h1::after {
 
 .intro { font-size: 1.15rem; color: var(--muted); max-width: 36em; }
 h1 .arrow { color: var(--accent); }
+h1 .hw { white-space: nowrap; }
 
 /* Logo sits on black; "screen" drops its black ground into the page. */
 .logo { height: 38px; width: auto; display: block; mix-blend-mode: screen; }
@@ -272,6 +273,23 @@ section { scroll-margin-top: 2rem; }
 .offer li { position: relative; padding: 0.35rem 0 0.35rem 1.2rem; font-size: 0.95rem; }
 .offer li::before { content: "◆"; position: absolute; left: 0; top: 0.4rem; font-size: 0.6rem; color: var(--accent); }
 .offer .cta, .offer .btn-outline { display: block; margin-top: auto; text-align: center; padding-left: 0.75rem; padding-right: 0.75rem; }
+
+/* Pay button: same look as the links, without the global button styles. */
+button.cta, button.btn-outline { width: 100%; cursor: pointer; font-family: var(--mono); }
+button.cta { margin-top: auto; border: 1px solid var(--accent); }
+button.cta:hover { background: transparent; color: var(--accent-bright); }
+button.pay:disabled { opacity: 0.6; cursor: wait; }
+.pay-error { margin: 0.6rem 0 0; font-size: 0.85rem; color: #e38a6b; }
+
+/* Banner after returning from Stripe. */
+.notice {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--accent);
+  background: rgba(201, 165, 76, 0.08);
+  color: var(--ink);
+}
+.notice a { color: var(--accent-bright); }
 
 /* Contact: closing call to action. */
 #contact .section-title { font-size: clamp(2.2rem, 6vw, 3.4rem); }
