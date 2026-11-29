@@ -162,6 +162,122 @@ h2::before { content: "// "; color: var(--muted); }
 .cta::after { content: "  →"; }
 .cta:hover { background: transparent; color: var(--accent-bright); }
 
+/* ---- Sections carried over from The Fusion Cell, drawn in this page's black-and-gold style ---- */
+section { scroll-margin-top: 2rem; }
+.section-title {
+  margin: 0 0 0.75rem;
+  font-weight: 300;
+  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.section-blurb { margin: 0 0 2rem; max-width: 36em; color: var(--muted); }
+
+/* Outline twin of .cta: gold line, gold text, fills gold on hover. */
+.btn-outline {
+  display: inline-block;
+  padding: 0.85rem 1.6rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  text-decoration: none;
+  text-align: center;
+  transition: background 0.2s, color 0.2s;
+}
+.btn-outline::after { content: "  →"; }
+.btn-outline:hover { background: var(--accent); color: var(--paper); }
+
+/* Approach: numbered steps, then a timeline on a gold rail. */
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: 1rem;
+  padding: 1.3rem 0;
+  border-top: 1px solid var(--rule);
+}
+.steps li:last-child { border-bottom: 1px solid var(--rule); }
+.step-num { font-family: var(--mono); font-weight: 600; color: var(--accent); padding-top: 0.15rem; }
+.steps strong { font-weight: 500; font-size: 1.15rem; }
+.steps p { margin: 0.25rem 0 0; color: var(--muted); }
+.timeline {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0.5rem 0 0.5rem 1.75rem;
+  border-left: 1px solid var(--accent);
+}
+.timeline li { position: relative; padding: 0.6rem 0 1.1rem; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.75rem - 5px);
+  top: 1rem;
+  width: 9px;
+  height: 9px;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  transform: rotate(45deg);
+}
+.timeline-when {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.timeline p { margin: 0.3rem 0 0; color: var(--ink); }
+
+/* Engage: offer cards. The featured one gets a gold frame and a solid gold button. */
+.offers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.offer {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.5rem;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+}
+.offer.featured {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, rgba(201, 165, 76, 0.08), var(--panel) 60%);
+}
+.offer-name { font-weight: 500; font-size: 1.15rem; }
+.offer-length {
+  margin-top: 0.2rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.offer-price {
+  margin: 1.5rem 0 0.75rem;
+  font-weight: 300;
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.offer.featured .offer-price { color: var(--accent-bright); }
+.offer-summary { margin: 0 0 1rem; color: var(--muted); }
+.offer ul { list-style: none; margin: 0 0 1.75rem; padding: 0; flex: 1; }
+.offer li { position: relative; padding: 0.35rem 0 0.35rem 1.2rem; font-size: 0.95rem; }
+.offer li::before { content: "◆"; position: absolute; left: 0; top: 0.4rem; font-size: 0.6rem; color: var(--accent); }
+.offer .cta, .offer .btn-outline { display: block; margin-top: auto; text-align: center; padding-left: 0.75rem; padding-right: 0.75rem; }
+
+/* Contact: closing call to action. */
+#contact .section-title { font-size: clamp(2.2rem, 6vw, 3.4rem); }
+.contact-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+.contact-links .cta { margin-top: 0; }
+
 footer {
   display: flex;
   flex-wrap: wrap;
@@ -211,6 +327,8 @@ a { color: var(--accent); }
   h1 { margin-top: 4rem; }
   .logo { height: 30px; }
   .hero { margin-top: 3rem; }
+  .offers { grid-template-columns: 1fr; }
+  .contact-links a { flex: 1 1 100%; text-align: center; }
   .hero-row { flex-direction: column; gap: 2rem; text-align: center; }
   .hero h1::after { margin-left: auto; margin-right: auto; }
   .headshot { width: 150px; height: 150px; order: -1; }

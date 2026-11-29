@@ -5,9 +5,15 @@ Usage (from the app folder):
     python scripts/sync_landing.py path/to/landing-page.md
     python scripts/sync_landing.py --check              # report differences, write nothing
 
-The wiki page is plain Markdown with fixed "## " headings (Name, Headline, Intro, What I do,
-Contact, Footer links). Anything under other headings, such as "Notes", is ignored. The headshot
-and logo paths stay here in the app; only words and links come from the wiki.
+The wiki page is plain Markdown with fixed headings:
+    ## Name, ## Headline, ## Intro, ## What I do          (required)
+    ## Services, ## Approach (### Steps, ### Timeline),
+    ## Engage (one ### per offer), ## Contact, ## Footer links
+Sections can carry "Title:" and "Blurb:" lines. List items look like "- **Title**: text" or
+"- [label](https://...)". Offers use "- Price:", "- Length:", "- Summary:", "- Includes:" (items
+separated by ";"), "- Button:" and optionally "- Featured: yes". Anything under other headings,
+such as "## Notes", is ignored. The headshot and logo paths stay here in the app; only words and
+links come from the wiki.
 """
 
 import json
@@ -25,66 +31,116 @@ LOGO = {"src": "/fusion-cell-logo.jpg", "alt": "The Fusion Cell"}
 # Refuse to publish anything that looks like a secret. This repo is public.
 SECRET_PATTERNS = [
     r"sk-[A-Za-z0-9_-]{16,}",          # OpenAI / OpenRouter style keys
+    r"(sk|rk|pk)_(live|test)_[A-Za-z0-9]{10,}",  # Stripe keys
+    r"whsec_[A-Za-z0-9]{10,}",         # Stripe webhook secrets
     r"gh[pousr]_[A-Za-z0-9]{20,}",     # GitHub tokens
     r"AKIA[0-9A-Z]{16}",               # AWS access keys
     r"-----BEGIN [A-Z ]*PRIVATE KEY",
 ]
 
-SKILL = re.compile(r"^- \*\*(.+?)\*\*\s*[:\-–—]\s*(.+)$")
+ITEM = re.compile(r"^- \*\*(.+?)\*\*\s*:\s*(.+)$")
+FIELD = re.compile(r"^-?\s*([A-Za-z ]+):\s*(.*)$")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
-def sections(text: str) -> dict[str, list[str]]:
+def fail(message: str) -> None:
+    sys.exit(f"Stopped: {message}")
+
+
+def split(text: str, marker: str) -> dict[str, list[str]]:
+    """Split lines into {heading (lowercased): lines} at headings starting with `marker`."""
     out: dict[str, list[str]] = {}
     current = None
-    for line in text.splitlines():
-        if line.startswith("## "):
-            current = line[3:].strip().lower()
-            out[current] = []
+    for line in text.splitlines() if isinstance(text, str) else text:
+        if line.startswith(marker + " "):
+            current = line[len(marker) + 1:].strip()
+            out[current.lower()] = [f"__title__{current}"]
         elif current is not None:
-            out[current].append(line.rstrip())
+            out[current.lower()].append(line.rstrip())
     return out
 
 
+def body(lines: list[str]) -> list[str]:
+    return [l.strip() for l in lines if l.strip() and not l.startswith("__title__")]
+
+
 def paragraph(lines: list[str]) -> str:
-    return " ".join(l.strip() for l in lines if l.strip())
+    return " ".join(body(lines))
 
 
 def need(found: dict, key: str) -> list[str]:
-    if key not in found or not paragraph(found[key]):
-        sys.exit(f"Missing or empty section '## {key.title()}' in the wiki page.")
+    if key not in found or not body(found[key]):
+        fail(f"missing or empty section '## {key.title()}' in the wiki page.")
     return found[key]
 
 
 def link(line: str, where: str) -> dict:
     m = LINK.search(line)
     if not m:
-        sys.exit(f"Expected a [label](https://...) link under '## {where}', got: {line!r}")
+        fail(f"expected a [label](https://...) link under '{where}', got: {line!r}")
     label, href = m.groups()
     if not href.startswith("https://"):
-        sys.exit(f"Links must start with https:// (under '## {where}'): {href}")
+        fail(f"links must start with https:// (under '{where}'): {href}")
     return {"label": label, "href": href}
+
+
+def items(lines: list[str], where: str) -> list[dict]:
+    out = []
+    for line in body(lines):
+        if line.startswith("###") or line.lower().startswith(("title:", "blurb:")):
+            continue
+        m = ITEM.match(line)
+        if not m:
+            fail(f"each line under '{where}' must look like '- **Title**: text', got: {line!r}")
+        out.append({"title": m.group(1).strip(), "text": m.group(2).strip()})
+    return out
+
+
+def head(lines: list[str]) -> dict:
+    """Read the optional Title: and Blurb: lines at the top of a section."""
+    out = {}
+    for line in body(lines):
+        if line.startswith("###"):
+            break
+        low = line.lower()
+        if low.startswith("title:"):
+            out["title"] = line.split(":", 1)[1].strip()
+        elif low.startswith("blurb:"):
+            out["blurb"] = line.split(":", 1)[1].strip()
+    return out
+
+
+def offer(name: str, lines: list[str]) -> dict:
+    fields = {}
+    for line in body(lines):
+        m = FIELD.match(line)
+        if m:
+            fields[m.group(1).strip().lower()] = m.group(2).strip()
+    for key in ("price", "summary", "button"):
+        if not fields.get(key):
+            fail(f"offer '{name}' under '## Engage' needs a '- {key.title()}:' line.")
+    return {
+        "name": name,
+        "price": fields["price"],
+        "length": fields.get("length", ""),
+        "summary": fields["summary"],
+        "includes": [p.strip() for p in fields.get("includes", "").split(";") if p.strip()],
+        "button": fields["button"],
+        "featured": fields.get("featured", "").lower() in ("yes", "true"),
+    }
 
 
 def build(source: Path) -> str:
     text = source.read_text(encoding="utf-8")
     for pattern in SECRET_PATTERNS:
         if re.search(pattern, text):
-            sys.exit("Stopped: the wiki page contains something that looks like a key or token. "
-                     "Remove it before publishing.")
+            fail("the wiki page contains something that looks like a key or token. "
+                 "Remove it before publishing.")
 
-    found = sections(text)
+    found = split(text, "##")
     name = paragraph(need(found, "name"))
-    skills = []
-    for line in need(found, "what i do"):
-        if not line.strip():
-            continue
-        m = SKILL.match(line.strip())
-        if not m:
-            sys.exit(f"Each 'What I do' line must look like '- **Title**: note', got: {line!r}")
-        skills.append({"title": m.group(1).strip(), "note": m.group(2).strip()})
-    contact_lines = [l for l in need(found, "contact") if l.strip()]
-    footer_lines = [l for l in found.get("footer links", []) if l.strip()]
+
+    skills = [{"title": i["title"], "note": i["text"]} for i in items(need(found, "what i do"), "## What I do")]
 
     content = {
         "name": name,
@@ -93,41 +149,40 @@ def build(source: Path) -> str:
         "logo": LOGO,
         "intro": paragraph(need(found, "intro")),
         "skills": skills,
-        "contact": link(contact_lines[0], "Contact"),
-        "footer": {"copyright": name, "links": [link(l, "Footer links") for l in footer_lines]},
     }
 
-    def js(value) -> str:
-        return json.dumps(value, ensure_ascii=False)
+    if "services" in found:
+        content["services"] = {**head(found["services"]), "items": items(found["services"], "## Services")}
 
-    def obj(d: dict) -> str:
-        return "{ " + ", ".join(f"{k}: {js(v)}" for k, v in d.items()) + " }"
+    if "approach" in found:
+        sub = split(found["approach"][1:], "###")
+        content["approach"] = {
+            **head(found["approach"]),
+            "steps": items(sub.get("steps", []), "### Steps"),
+            "timeline": items(sub.get("timeline", []), "### Timeline"),
+        }
 
-    rows = [
+    if "engage" in found:
+        sub = split(found["engage"][1:], "###")
+        offers = [offer(lines[0].removeprefix("__title__"), lines) for lines in sub.values()]
+        if not offers:
+            fail("'## Engage' has no offers. Add one '### Offer name' block per offer.")
+        content["engage"] = {**head(found["engage"]), "offers": offers}
+
+    contact_lines = [l for l in body(need(found, "contact")) if LINK.search(l)]
+    if not contact_lines:
+        fail("'## Contact' needs at least one [label](https://...) link. The first one is the booking link.")
+    content["contact"] = {**head(found["contact"]), "links": [link(l, "## Contact") for l in contact_lines]}
+
+    footer_lines = [l for l in body(found.get("footer links", [])) if LINK.search(l)]
+    content["footer"] = {"copyright": name, "links": [link(l, "## Footer links") for l in footer_lines]}
+
+    header = [
         "// Generated from my_knowledge/career/public/landing-page.md by scripts/sync_landing.py.",
         "// Edit the wiki page and re-run the script instead of editing this file by hand.",
         "// This repository is public: resume-level facts only, never salary, applications or current-client details.",
-        "export const content = {",
-        f"  name: {js(content['name'])},",
-        f"  headline: {js(content['headline'])},",
-        f"  photo: {obj(content['photo'])},",
-        f"  logo: {obj(content['logo'])},",
-        "  intro:",
-        f"    {js(content['intro'])},",
-        "  skills: [",
-        *[f"    {obj(s)}," for s in content["skills"]],
-        "  ],",
-        f"  contact: {obj(content['contact'])},",
-        "  footer: {",
-        f"    copyright: {js(content['footer']['copyright'])},",
-        "    links: [",
-        *[f"      {obj(l)}," for l in content["footer"]["links"]],
-        "    ],",
-        "  },",
-        "};",
-        "",
     ]
-    return "\n".join(rows)
+    return "\n".join(header) + "\nexport const content = " + json.dumps(content, ensure_ascii=False, indent=2) + ";\n"
 
 
 def main() -> None:
@@ -135,7 +190,7 @@ def main() -> None:
     check = "--check" in sys.argv[1:]
     source = Path(args[0]).resolve() if args else DEFAULT_SOURCE
     if not source.exists():
-        sys.exit(f"Wiki page not found: {source}")
+        fail(f"wiki page not found: {source}")
 
     new = build(source)
     old = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
