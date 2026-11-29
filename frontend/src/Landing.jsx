@@ -90,17 +90,22 @@ export default function Landing() {
           <div>
           <p className="eyebrow">{content.name}</p>
           <h1>
-            {content.headline.split("→").map((part, i, parts) =>
-              part.trim() ? (
+            {content.headline.split("→").map((part, i, parts) => {
+              if (!part.trim()) return null;
+              // An arrow belongs to the word after it ("→ advisor"); a trailing arrow stays on the last word.
+              const before = i > 0;
+              const after = i === parts.length - 2 && !parts[parts.length - 1].trim();
+              return (
                 <span key={i}>
                   {/* Each word keeps its arrow on the same line. */}
                   <span className="hw">
+                    {before && <span className="arrow">→{" "}</span>}
                     {part.trim()}
-                    {i < parts.length - 1 && <span className="arrow">{" "}→</span>}
+                    {after && <span className="arrow">{" "}→</span>}
                   </span>{" "}
                 </span>
-              ) : null
-            )}
+              );
+            })}
           </h1>
           </div>
           <img className="headshot" src={content.photo.src} alt={content.photo.alt} />

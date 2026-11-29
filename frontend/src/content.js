@@ -3,7 +3,7 @@
 // This repository is public: resume-level facts only, never salary, applications or current-client details.
 export const content = {
   "name": "Andy Edwards",
-  "headline": "advisor → consultant → builder → leader →",
+  "headline": "→ advisor → consultant → builder → operator",
   "photo": {
     "src": "/headshot.png",
     "alt": "Andy Edwards"
