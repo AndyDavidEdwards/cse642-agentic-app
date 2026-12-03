@@ -76,13 +76,19 @@ def ask_next_question(state: CareerState) -> dict:
 
 def extract_from_resume(state: CareerState, runtime: Runtime[CoachContext]) -> dict:
     resume = "\n\n".join(state.get("resume_text", []))
-    return {"profile": complete_json(runtime.context, EXTRACT_SYSTEM, resume)}
+    return {
+        "profile": complete_json(runtime.context, EXTRACT_SYSTEM, resume),
+        "intake_path": "resume",
+    }
 
 
 def extract_from_conversation(state: CareerState, runtime: Runtime[CoachContext]) -> dict:
     latest = {a["label"]: a["answer"] for a in state.get("intake_answers", []) if a.get("answer")}
     lines = "\n".join(f"{label}: {latest[label]}" for label, _ in INTAKE_QUESTIONS if label in latest)
-    return {"profile": complete_json(runtime.context, EXTRACT_SYSTEM, lines)}
+    return {
+        "profile": complete_json(runtime.context, EXTRACT_SYSTEM, lines),
+        "intake_path": "conversation",
+    }
 
 
 def validate_profile(state: CareerState) -> dict:

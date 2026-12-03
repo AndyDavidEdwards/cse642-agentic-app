@@ -49,6 +49,7 @@ def test_resume_path_gives_a_valid_profile(resume_text):
     state = graph.invoke({"resume_text": [resume_text]}, context=OFFLINE)
 
     assert not state.get("errors")
+    assert state["intake_path"] == "resume"
     profile = UserProfile.model_validate(state["profile"])  # raises if invalid
     assert profile.name == "Jamie Rivers"
     assert profile.years_experience == 6
@@ -71,6 +72,7 @@ def test_both_paths_give_an_identical_profile(resume_text, resume_answers):
     from_resume = graph.invoke({"resume_text": [resume_text]}, context=OFFLINE)["profile"]
     from_interview, _ = run_interview(compile_with_memory(), new_thread(), resume_answers)
     assert from_interview["profile"] == from_resume
+    assert from_interview["intake_path"] == "conversation"
 
 
 def test_answers_are_appended_by_the_reducer(resume_answers):

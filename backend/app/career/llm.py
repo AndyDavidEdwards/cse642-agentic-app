@@ -18,6 +18,7 @@ import yaml
 
 OFFLINE = "offline"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_KEY_URL = "https://openrouter.ai/api/v1/key"
 MODELS_FILE = Path(__file__).resolve().parents[2] / "config" / "models.yaml"
 
 
@@ -83,6 +84,44 @@ def complete_json(
     except (KeyError, IndexError, TypeError, ValueError):
         raise LLMError("OpenRouter sent a reply with no message in it.") from None
     return _parse_object(content)
+
+
+def check_key(
+    api_key: str,
+    *,
+    timeout: float = 15.0,
+    transport: httpx.BaseTransport | None = None,
+) -> dict:
+    """Ask OpenRouter's key endpoint whether a key works. Calls no model, costs nothing.
+
+    Returns {"ok": bool, "message": str} plus the key's limits when it works.
+    Never returns the key, or OpenRouter's label for it (which shows part of the key).
+    """
+    if not api_key:
+        return {"ok": False, "message": "No key was given."}
+    try:
+        with httpx.Client(timeout=timeout, transport=transport) as client:
+            response = client.get(
+                OPENROUTER_KEY_URL, headers={"Authorization": f"Bearer {api_key}"}
+            )
+    except httpx.HTTPError as e:
+        raise LLMError(f"Could not reach OpenRouter ({type(e).__name__}).") from None
+    if response.status_code in (401, 403):
+        return {"ok": False, "message": "OpenRouter did not accept this key."}
+    if response.status_code != 200:
+        raise LLMError(f"OpenRouter returned HTTP {response.status_code}.")
+    try:
+        data = response.json().get("data") or {}
+    except (ValueError, AttributeError):
+        data = {}
+    return {
+        "ok": True,
+        "message": "OpenRouter accepted this key.",
+        "is_free_tier": data.get("is_free_tier"),
+        "limit": data.get("limit"),
+        "limit_remaining": data.get("limit_remaining"),
+        "usage": data.get("usage"),
+    }
 
 
 def offline_json(text: str) -> dict:

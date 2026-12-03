@@ -20,4 +20,10 @@ h2 { font-family: "Newsreader", Georgia, serif; font-weight: 400; font-size: 1.1
 .cta { display: inline-block; margin-top: 3rem; padding: 0.7rem 1.4rem; background: var(--accent); color: #fff; text-decoration: none; border-radius: 2px; }
 textarea { width: 100%; font: inherit; padding: 0.8rem; border: 1px solid var(--rule); background: #fff; }
 button { margin-top: 0.6rem; padding: 0.5rem 1.1rem; font: inherit; background: var(--ink); color: #fff; border: 0; cursor: pointer; }
+.field { display: block; margin: 0.8rem 0 0.2rem; }
+.field span { display: block; font-size: 0.9rem; color: var(--muted); }
+input[type="text"], input[type="password"], select { width: 100%; font: inherit; padding: 0.5rem 0.7rem; border: 1px solid var(--rule); background: #fff; color: var(--ink); }
+button:disabled { opacity: 0.5; cursor: default; }
+.choice { display: flex; gap: 1.5rem; margin-bottom: 0.8rem; }
+.json { background: #fff; border: 1px solid var(--rule); padding: 1rem; overflow-x: auto; font-size: 0.9rem; }
 @media (max-width: 560px) { .skill { grid-template-columns: 1fr; gap: 0.2rem; } }
