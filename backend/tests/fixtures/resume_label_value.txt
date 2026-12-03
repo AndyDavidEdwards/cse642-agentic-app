@@ -1,0 +1,6 @@
+Name: Jamie Rivers
+Current role: Data Analyst
+Years experience: 6
+Skills: Python (advanced), SQL (intermediate), Tableau, python
+Interests: Machine Learning, Mentoring, machine learning
+Target role: Machine Learning Engineer
