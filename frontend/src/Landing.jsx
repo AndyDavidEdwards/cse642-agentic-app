@@ -14,8 +14,10 @@ function OfferButton({ offer }) {
   const className = offer.featured ? "cta" : "btn-outline";
 
   if (!(content.payments?.enabled && offer.checkout)) {
+    // An offer can have its own booking page (e.g. the strategy session); otherwise the discovery call.
+    const href = offer.link || booking.href;
     return (
-      <a className={className} href={booking.href} {...external(booking.href)}>
+      <a className={className} href={href} {...external(href)}>
         {offer.button}
       </a>
     );
@@ -49,6 +51,10 @@ function OfferButton({ offer }) {
   );
 }
 
+// After paying, send people to the paid offer's own booking page if it has one.
+const paidOffer = content.engage?.offers.find((o) => o.checkout && o.link);
+const paidBooking = paidOffer ? { href: paidOffer.link, label: `Book your ${paidOffer.name}` } : booking;
+
 // Banner after returning from Stripe Checkout.
 function CheckoutNotice() {
   const result = new URLSearchParams(window.location.search).get("checkout");
@@ -56,7 +62,7 @@ function CheckoutNotice() {
     return (
       <div className="notice">
         Payment received. Thank you. Now pick a time for your session:{" "}
-        <a href={booking.href} {...external(booking.href)}>{booking.label}</a>
+        <a href={paidBooking.href} {...external(paidBooking.href)}>{paidBooking.label}</a>
       </div>
     );
   }

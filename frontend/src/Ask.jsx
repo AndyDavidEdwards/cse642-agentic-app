@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from "react";
 const sessionId = crypto.randomUUID();
 
 export default function Ask() {
-  const [prompt, setPrompt] = useState("Explain RAG in two sentences.");
+  const [prompt, setPrompt] = useState("What does Andy offer, and how do I get started?");
   const [answer, setAnswer] = useState("");
   const [status, setStatus] = useState(null);
+  const [sources, setSources] = useState([]);
   const source = useRef(null);
 
   useEffect(() => {
@@ -15,9 +16,11 @@ export default function Ask() {
   function ask() {
     source.current?.close();
     setAnswer("");
+    setSources([]);
     const url = `/api/chat?session_id=${sessionId}&prompt=${encodeURIComponent(prompt)}`;
     const es = new EventSource(url);
     source.current = es;
+    es.addEventListener("sources", (e) => setSources(JSON.parse(e.data)));
     es.addEventListener("token", (e) => setAnswer((a) => a + e.data));
     es.addEventListener("done", () => es.close());
     es.onerror = () => es.close();
@@ -33,9 +36,14 @@ export default function Ask() {
       <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} />
       <button onClick={ask}>Ask</button>
       <p style={{ whiteSpace: "pre-wrap" }}>{answer}</p>
+      {answer && sources.length > 0 && (
+        <p className="sources">
+          From the site: {sources.map((s) => `${s.section} · ${s.title}`).join("  /  ")}
+        </p>
+      )}
       {status && (
         <p style={{ color: "#5d6a6e", fontSize: "0.9rem" }}>
-          Backend: {status.ok ? "connected" : "not reachable"} · Saved to database: {status.db ? "yes" : "no"} · Replies: {status.llm === "live" ? "from the model" : "sample (no API key)"}
+          Backend: {status.ok ? "connected" : "not reachable"} · Saved to database: {status.db ? "yes" : "no"} · Replies: {status.llm === "live" ? "from the model" : "sample (no API key)"} · Knowledge: {status.rag?.passages ?? 0} passages
         </p>
       )}
     </div>

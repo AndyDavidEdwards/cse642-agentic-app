@@ -300,6 +300,15 @@ button.cta:hover { background: transparent; color: var(--accent-bright); }
 button.pay:disabled { opacity: 0.6; cursor: wait; }
 .pay-error { margin: 0.6rem 0 0; font-size: 0.85rem; color: #e38a6b; }
 
+/* Chat page: which parts of the site an answer came from. */
+.sources {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
 /* Banner after returning from Stripe. */
 .notice {
   margin-top: 1.5rem;

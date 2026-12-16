@@ -146,7 +146,7 @@ export const content = {
     "links": [
       {
         "label": "Book a free 30-minute call",
-        "href": "https://calendly.com/thefusioncell/30min"
+        "href": "https://calendly.com/thefusioncell/discovery-call"
       },
       {
         "label": "Connect on LinkedIn",

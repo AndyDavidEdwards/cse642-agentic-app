@@ -11,7 +11,8 @@ The wiki page is plain Markdown with fixed headings:
     ## Engage (one ### per offer), ## Payments, ## Contact, ## Footer links
 Sections can carry "Title:" and "Blurb:" lines. List items look like "- **Title**: text" or
 "- [label](https://...)". Offers use "- Price:", "- Length:", "- Summary:", "- Includes:" (items
-separated by ";"), "- Button:" and optionally "- Featured: yes" and "- Checkout: yes". Anything
+separated by ";"), "- Button:" and optionally "- Featured: yes", "- Checkout: yes" and
+"- Link: https://..." (the offer's own booking page; otherwise the Contact booking link). Anything
 under other headings, such as "## Notes", is ignored. The headshot and logo paths stay here in the
 app; only words and links come from the wiki.
 
@@ -30,6 +31,7 @@ APP = Path(__file__).resolve().parent.parent
 DEFAULT_SOURCE = APP.parent.parent / "my_knowledge" / "career" / "public" / "landing-page.md"
 TARGET = APP / "frontend" / "src" / "content.js"
 PRICES = APP / "backend" / "app" / "offers.json"
+KNOWLEDGE = APP / "backend" / "app" / "knowledge.json"   # passages the assistant can search (RAG)
 DOLLARS = re.compile(r"^\$(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d{2}))?$")
 
 PHOTO = {"src": "/headshot.png"}
@@ -137,6 +139,13 @@ def offer(name: str, lines: list[str]) -> dict:
         "featured": fields.get("featured", "").lower() in ("yes", "true"),
         "checkout": fields.get("checkout", "").lower() in ("yes", "true"),
     }
+    # Optional booking link for this offer; without one, its button uses the Contact booking link.
+    if fields.get("link"):
+        m = LINK.search(fields["link"])
+        url = m.group(2) if m else fields["link"].strip()
+        if not url.startswith("https://"):
+            fail(f"offer '{name}': '- Link:' must be an https:// address, not {url!r}.")
+        out["link"] = url
     if out["checkout"]:
         m = DOLLARS.match(out["price"])
         if not m:
@@ -148,8 +157,64 @@ def offer(name: str, lines: list[str]) -> dict:
     return out
 
 
-def build(source: Path) -> tuple[str, str]:
-    """Return (content.js text, offers.json text)."""
+def knowledge(content: dict) -> list[dict]:
+    """Split the public page into small, self-contained passages for the assistant to search.
+
+    Only what is already published on the site goes in, so the assistant can't reveal anything
+    the page doesn't show. Each passage names its section, so answers can cite it.
+    """
+    name = content["name"]
+    out = []
+
+    def add(section: str, title: str, text: str) -> None:
+        slug = re.sub(r"[^a-z0-9]+", "-", f"{section} {title}".lower()).strip("-")
+        out.append({"id": slug, "section": section, "title": title, "text": text.strip()})
+
+    headline = content["headline"].replace("→", "").split()
+    add("About", "Who Andy is", f"{name}: {' → '.join(headline)}. {content['intro']}")
+    for s in content["skills"]:
+        add("What I do", s["title"], f"{s['title']}: {s['note']}")
+    if "services" in content:
+        sv = content["services"]
+        names = "; ".join(it["title"] for it in sv["items"])
+        add("Services", "Overview",
+            f"What Andy offers (his consulting and advisory services): {names}. "
+            f"{sv.get('title', '')} {sv.get('blurb', '')}")
+        for it in sv["items"]:
+            add("Services", it["title"], f"Service Andy offers: {it['title']}. {it['text']}")
+    if "approach" in content:
+        ap = content["approach"]
+        add("Approach", "Overview", f"{ap.get('title', '')} {ap.get('blurb', '')}")
+        for st in ap["steps"]:
+            add("Approach", st["title"], f"Approach step: {st['title']}. {st['text']}")
+        if ap["timeline"]:
+            add("Approach", "Engagement timeline",
+                "Typical engagement timeline: " + " ".join(f"{t['title']}: {t['text']}" for t in ap["timeline"]))
+    booking = content["contact"]["links"][0]["href"] if content["contact"]["links"] else ""
+    if "engage" in content:
+        en = content["engage"]
+        offers = "; ".join(f"{o['name']} ({o['price']})" for o in en["offers"])
+        add("Work with me", "Overview",
+            f"Ways to work with Andy and what they cost: {offers}. {en.get('title', '')} {en.get('blurb', '')}")
+        for o in en["offers"]:
+            parts = [f"Offer: {o['name']}.", f"Price: {o['price']}."]
+            if o["length"]:
+                parts.append(f"Length: {o['length']}.")
+            parts.append(o["summary"])
+            if o["includes"]:
+                parts.append("Includes: " + "; ".join(o["includes"]) + ".")
+            parts.append(f"Book it here: {o.get('link') or booking}")
+            add("Work with me", o["name"], " ".join(parts))
+    ct = content["contact"]
+    links = "; ".join(f"{l['label']}: {l['href']}" for l in ct["links"])
+    add("Contact", "How to get in touch", f"{ct.get('title', '')} {ct.get('blurb', '')} {links}")
+    if content["footer"]["links"]:
+        add("Contact", "Channels", "Elsewhere: " + "; ".join(f"{l['label']}: {l['href']}" for l in content["footer"]["links"]))
+    return out
+
+
+def build(source: Path) -> tuple[str, str, str]:
+    """Return (content.js text, offers.json text, knowledge.json text)."""
     text = source.read_text(encoding="utf-8")
     for pattern in SECRET_PATTERNS:
         if re.search(pattern, text):
@@ -220,7 +285,10 @@ def build(source: Path) -> tuple[str, str]:
         "// This repository is public: resume-level facts only, never salary, applications or current-client details.",
     ]
     page = "\n".join(header) + "\nexport const content = " + json.dumps(content, ensure_ascii=False, indent=2) + ";\n"
-    return page, json.dumps(prices, ensure_ascii=False, indent=2) + "\n"
+    know = {"_note": "Generated by scripts/sync_landing.py from the public landing page. The assistant searches these passages.",
+            "passages": knowledge(content)}
+    return (page, json.dumps(prices, ensure_ascii=False, indent=2) + "\n",
+            json.dumps(know, ensure_ascii=False, indent=2) + "\n")
 
 
 def main() -> None:
@@ -230,12 +298,12 @@ def main() -> None:
     if not source.exists():
         fail(f"wiki page not found: {source}")
 
-    page, prices = build(source)
-    targets = [(TARGET, page), (PRICES, prices)]
+    page, prices, know = build(source)
+    targets = [(TARGET, page), (PRICES, prices), (KNOWLEDGE, know)]
     stale = [(path, new) for path, new in targets
              if (path.read_text(encoding="utf-8") if path.exists() else "") != new]
     if not stale:
-        print("content.js and offers.json already match the wiki page. Nothing to do.")
+        print("content.js, offers.json and knowledge.json already match the wiki page. Nothing to do.")
         return
     if check:
         names = ", ".join(path.name for path, _ in stale)

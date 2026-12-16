@@ -9,6 +9,9 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --no-dev
+# Bake the free embedding model (about 70 MB) into the image, so the app works offline and starts fast.
+ENV FASTEMBED_CACHE=/opt/models
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/opt/models')"
 COPY . .
 
 EXPOSE 8000
