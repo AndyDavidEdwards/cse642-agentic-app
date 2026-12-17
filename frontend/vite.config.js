@@ -9,6 +9,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: { "/api": apiTarget },
+    // Let a temporary Cloudflare tunnel (https://….trycloudflare.com) show the dev site to a friend.
+    allowedHosts: [".trycloudflare.com"],
     // Polling makes edits show up inside Docker on Windows.
     watch: { usePolling: process.env.CHOKIDAR_USEPOLLING === "true" },
   },
