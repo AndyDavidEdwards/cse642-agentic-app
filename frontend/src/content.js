@@ -164,6 +164,10 @@ export const content = {
       {
         "label": "Substack: The Fusion Cell",
         "href": "https://substack.com/@thefusioncellxray"
+      },
+      {
+        "label": "Career coach demo (LangGraph)",
+        "href": "/coach"
       }
     ]
   }

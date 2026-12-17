@@ -41,6 +41,9 @@ export default function Ask() {
           From the site: {sources.map((s) => `${s.section} · ${s.title}`).join("  /  ")}
         </p>
       )}
+      <p className="demo-link">
+        Curious how agents are built? <a href="/coach">Try the career coach demo, built in LangGraph →</a>
+      </p>
       {status && (
         <p style={{ color: "#5d6a6e", fontSize: "0.9rem" }}>
           Backend: {status.ok ? "connected" : "not reachable"} · Saved to database: {status.db ? "yes" : "no"} · Replies: {status.llm === "live" ? "from the model" : "sample (no API key)"} · Knowledge: {status.rag?.passages ?? 0} passages

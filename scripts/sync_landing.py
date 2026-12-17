@@ -88,8 +88,10 @@ def link(line: str, where: str) -> dict:
     if not m:
         fail(f"expected a [label](https://...) link under '{where}', got: {line!r}")
     label, href = m.groups()
-    if not href.startswith("https://"):
-        fail(f"links must start with https:// (under '{where}'): {href}")
+    # https:// for other sites; a path like /coach for a page on this site (never //host).
+    internal = re.fullmatch(r"/[a-z0-9][a-z0-9/_-]*", href) is not None
+    if not (href.startswith("https://") or internal):
+        fail(f"links must start with https:// or be a site path like /coach (under '{where}'): {href}")
     return {"label": label, "href": href}
 
 

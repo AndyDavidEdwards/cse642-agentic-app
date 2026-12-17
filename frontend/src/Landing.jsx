@@ -200,9 +200,13 @@ export default function Landing() {
       <footer>
         <span>© {new Date().getFullYear()} {content.footer.copyright}</span>
         <span className="footer-links">
-          {content.footer.links.map((l) => (
-            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-          ))}
+          {content.footer.links.map((l) =>
+            l.href.startsWith("/") ? (
+              <a key={l.href} href={l.href} className="internal">{l.label}</a>
+            ) : (
+              <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
+            )
+          )}
         </span>
       </footer>
     </div>
