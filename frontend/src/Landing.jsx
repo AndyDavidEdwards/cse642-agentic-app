@@ -88,7 +88,10 @@ export default function Landing() {
     <div className="page">
       <nav>
         <img className="logo" src={content.logo.src} alt={content.logo.alt} />
-        <a className="nav-cta" href="/ask">Ask the assistant</a>
+        <span className="nav-ctas">
+          <a className="nav-cta" href="/coach">Career coach demo</a>
+          <a className="nav-cta" href="/ask">Ask the assistant</a>
+        </span>
       </nav>
       <CheckoutNotice />
       <header className="hero">

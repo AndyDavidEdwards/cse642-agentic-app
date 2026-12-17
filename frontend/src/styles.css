@@ -72,6 +72,9 @@ nav {
   color: var(--ink);
 }
 nav span::before { content: "◆"; color: var(--accent); margin-right: 0.6rem; }
+/* Two nav buttons side by side; they wrap under each other on narrow phones. */
+nav .nav-ctas { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
+nav .nav-ctas::before { content: none; }
 nav a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
 nav a:hover { color: var(--accent-bright); }
 
