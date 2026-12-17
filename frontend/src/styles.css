@@ -421,3 +421,48 @@ input.text:focus { outline: none; border-color: var(--accent); }
   .headshot { width: 150px; height: 150px; order: -1; }
   .skill { grid-template-columns: 1fr; gap: 0.2rem; }
 }
+
+/* The coach page's LangGraph diagram. Nodes and arrows on the latest run's path turn gold ("on");
+   once a run has happened, the rest fade back. */
+.graph {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 0.75rem;
+  margin: 2.5rem 0 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  text-align: center;
+}
+.graph p { margin: 0; }
+.g-node {
+  padding: 0.7rem 0.5rem;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  color: var(--ink);
+  overflow-wrap: break-word;
+  transition: border-color 0.3s, color 0.3s, opacity 0.3s;
+}
+.g-node span {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.g-node.term { border-color: var(--accent); color: var(--accent); font-weight: 600; letter-spacing: 0.12em; }
+.g-arr { padding: 0.35rem 0; color: var(--muted); font-size: 1rem; line-height: 1; transition: color 0.3s, opacity 0.3s; }
+.g-skip { display: flex; flex-direction: column; align-items: center; transition: opacity 0.3s; }
+.g-skip div { flex: 1; width: 0; border-left: 1px dashed var(--muted); }
+.g-skip p { color: var(--muted); font-size: 1rem; line-height: 1; padding-bottom: 0.35rem; }
+.graph .on { opacity: 1; }
+.graph .g-node.on { border-color: var(--accent); color: var(--accent-bright); }
+.graph .g-node.term.on { background: var(--accent); color: var(--paper); }
+.graph .g-arr.on, .graph .g-skip.on p { color: var(--accent); }
+.graph .g-skip.on div { border-left-color: var(--accent); }
+.graph.has-path > :not(.on) { opacity: 0.35; }
+.graph-caption { font-size: 0.85rem; color: var(--muted); text-align: center; margin: 0 0 1rem; }
+@media (max-width: 480px) {
+  .graph { font-size: 0.66rem; column-gap: 0.4rem; }
+  .g-node { padding: 0.55rem 0.3rem; }
+  .g-node span { font-size: 0.66rem; }
+}

@@ -26,6 +26,42 @@ const ROUTES = {
   conversation: ["route_intake", "extract_from_conversation", "validate_profile"],
 };
 
+// The graph from backend/app/career/graph.py, drawn top to bottom. `active` lights up the path
+// the latest run took: "resume", "conversation", or "ask" (it asked the next question and stopped).
+const LIT = {
+  resume: ["start", "route", "resume", "validate", "end"],
+  conversation: ["start", "route", "conversation", "validate", "end"],
+  ask: ["start", "route", "ask", "end"],
+};
+
+function CoachGraph({ active }) {
+  const lit = new Set(LIT[active] || []);
+  const on = (...keys) => (keys.every((k) => lit.has(k)) ? " on" : "");
+  return (
+    <div className={`graph${active ? " has-path" : ""}`} aria-label="The LangGraph graph behind this demo">
+      <p className={`g-node term${on("start")}`} style={{ gridColumn: "1 / 4", gridRow: 1 }}>START</p>
+      <p className={`g-arr${on("start", "route")}`} style={{ gridColumn: "1 / 4", gridRow: 2 }}>↓</p>
+      <p className={`g-node router${on("route")}`} style={{ gridColumn: "1 / 4", gridRow: 3 }}>
+        route_intake<span>router: resume, all six answers, or next question?</span>
+      </p>
+      <p className={`g-arr${on("route", "resume")}`} style={{ gridColumn: 1, gridRow: 4 }}>↓</p>
+      <p className={`g-arr${on("route", "conversation")}`} style={{ gridColumn: 2, gridRow: 4 }}>↓</p>
+      <p className={`g-arr${on("route", "ask")}`} style={{ gridColumn: 3, gridRow: 4 }}>↓</p>
+      <p className={`g-node${on("resume")}`} style={{ gridColumn: 1, gridRow: 5 }}>extract_from_<wbr />resume</p>
+      <p className={`g-node${on("conversation")}`} style={{ gridColumn: 2, gridRow: 5 }}>extract_from_<wbr />conversation</p>
+      <p className={`g-node${on("ask")}`} style={{ gridColumn: 3, gridRow: 5 }}>ask_next_<wbr />question</p>
+      <p className={`g-arr${on("resume", "validate")}`} style={{ gridColumn: 1, gridRow: 6 }}>↓</p>
+      <p className={`g-arr${on("conversation", "validate")}`} style={{ gridColumn: 2, gridRow: 6 }}>↓</p>
+      <div className={`g-skip${on("ask", "end")}`} style={{ gridColumn: 3, gridRow: "6 / 9" }}><div /><p>↓</p></div>
+      <p className={`g-node${on("validate")}`} style={{ gridColumn: "1 / 3", gridRow: 7 }}>
+        validate_profile<span>code, not the model, checks the result</span>
+      </p>
+      <p className={`g-arr${on("validate", "end")}`} style={{ gridColumn: "1 / 3", gridRow: 8 }}>↓</p>
+      <p className={`g-node term${on("end")}`} style={{ gridColumn: "1 / 4", gridRow: 9 }}>END</p>
+    </div>
+  );
+}
+
 const SAMPLE =
   "Jamie Rivers\nData Analyst at a logistics company, 6 years.\n" +
   "Skills: Python (advanced), SQL, Tableau (intermediate).\n" +
@@ -97,6 +133,13 @@ export default function Coach() {
         <li><span className="step-num">02</span><div><strong>Extract</strong><p>The model turns your words into a profile: role, years, skills, interests, target role.</p></div></li>
         <li><span className="step-num">03</span><div><strong>Validate</strong><p>Code, not the model, checks the result and tidies skills before you see it.</p></div></li>
       </ol>
+
+      <CoachGraph active={result ? (result.question ? "ask" : result.path) : null} />
+      <p className="graph-caption">
+        {result
+          ? "Gold shows the path your last run took through the graph."
+          : "Run it below, and the path your request takes through the graph lights up in gold."}
+      </p>
 
       <h2>Try it</h2>
       <div className="choice">
