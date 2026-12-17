@@ -1,7 +1,8 @@
 """Retrieval layer (RAG): finds the passages of the public site that best match a question.
 
 - Passages come from knowledge.json, which scripts/sync_landing.py builds from the public
-  landing page in the career wiki. Only what the website already shows is searchable.
+  landing page and public/writing.md (published posts) in the career wiki. Only what is
+  already public is searchable.
 - Embeddings come from a small free model that runs inside the backend (fastembed with
   BAAI/bge-small-en-v1.5, 384 numbers per passage). No API key, no per-use cost.
 - Vectors live in Postgres with pgvector, in the public.documents table.
@@ -112,8 +113,9 @@ def status() -> dict:
 
 
 SYSTEM_PROMPT = """You are the assistant on Andy Edwards' website (The Fusion Cell).
-Answer questions about Andy, his services, his approach and how to work with him,
-using ONLY the facts in the passages below. Keep answers short and plain: two to five
+Answer questions about Andy, his services, his approach, how to work with him, and his
+published writing and research, using ONLY the facts in the passages below. When an answer
+comes from one of his posts, give the post's link. Keep answers short and plain: two to five
 sentences, in a warm, direct voice. Refer to Andy in the third person.
 
 Rules:
@@ -124,7 +126,7 @@ Rules:
 - When you mention booking the discovery call, give this exact link: {booking}
   Never write a placeholder such as "[booking link]".
 
-Passages from the website:
+Passages from the website and Andy's posts:
 {passages}"""
 
 
@@ -153,7 +155,8 @@ if __name__ == "__main__":
     if "--check" in sys.argv:
         print("index:", sync_index())
         for q in ["What does Andy offer?", "How much is a strategy session?",
-                  "How do I book a call?", "Has he worked in banking?", "What is Andy's salary?"]:
+                  "How do I book a call?", "Has he worked in banking?", "What is Andy's salary?",
+                  "What is UL 4600?", "Can you certify a neural network for safety?"]:
             hits = search(q)
             print(f"\nQ: {q}")
             for h in hits:
